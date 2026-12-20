@@ -1,70 +1,84 @@
-/*
-Kod bazowy programu Commit4_0: 
-• Program dodaje do prostej bazy danych (pliku db.txt) dane odnośnie Studentów.
-• Studenci dodawani są w klasie Main.
-• Wszyscy studenci są wypisywani na końcu klasy Main.
-• Klasa Service obsługuje odczyt i zapis do pliku bazy danych.
-• Klasa Student reprezentuje pojedynczego studenta (Imię, Wiek).
-*/
-
 import java.io.IOException;
 import java.util.Scanner;
+
 class Main {
   public static void main(String[] args) {
-    try {
-      Scanner scanner = new Scanner(System.in);
+    try (Scanner scanner = new Scanner(System.in)) {
       Service s = new Service();
-      s.addStudent(new Student("Krzysztof","", 20,""));
-      s.addStudent(new Student("Janusz","", 40,""));
 
-      System.out.println("1.dodaj studenta 2.wypisz liste studentow 3.wyszukaj studenta 4.usun studenta 5.zaktualizuj dane studenta");
+      System.out.println("1. dodaj studenta");
+      System.out.println("2. wypisz liste studentow");
+      System.out.println("3. wyszukaj studenta");
+      System.out.println("4. usun studenta");
+      System.out.println("5. zaktualizuj dane studenta");
+      System.out.print("Wybierz opcje: ");
       int wyb = scanner.nextInt();
 
-      switch(wyb){
+      switch (wyb) {
         case 1:
-          System.out.println("podaj dane nowego studenta");
-          System.out.println("podaj imie:");
-          String imie=scanner.next();
-          System.out.println("podaj nazwisko");
-          String nazwisko=scanner.next();
-          System.out.println("podaj wiek");
-          int wiek=scanner.nextInt();
-          System.out.println("podaj date");
-          int date=scanner.next();
-          s.addStudent(new Student(imie,nazwisko,wiek,date));
+          System.out.println("Podaj dane nowego studenta:");
+          System.out.print("Imie: ");
+          String imie = scanner.next();
+          System.out.print("Nazwisko: ");
+          String nazwisko = scanner.next();
+          System.out.print("Wiek: ");
+          int wiek = scanner.nextInt();
+          System.out.print("Data urodzenia (np. 2004-05-12): ");
+          String date = scanner.next();
+          s.addStudent(new Student(imie, nazwisko, wiek, date));
+          System.out.println("Dodano studenta.");
           break;
-          
+
         case 2:
           var students = s.getStudents();
-          for(Student current : students) {
+          for (Student current : students) {
             System.out.println(current.ToString());
           }
+          break;
+
         case 3:
-          System.out.print("podaj dane studenta");
-          String query = scanner.nextLine();
-
-          Student found = manager.findStudentByName(query);
-          if(found != null){
-            System.out.println("znaleziono" + found);
-
-          }else{
-            System.out.println("nie znaleziono");
+          System.out.print("Podaj imie studenta: ");
+          String query = scanner.next();
+          Student found = s.findStudentByName(query);
+          if (found != null) {
+            System.out.println("Znaleziono: " + found.ToString());
+          } else {
+            System.out.println("Nie znaleziono.");
           }
+          break;
 
+        case 4:
+          System.out.print("Podaj imie studenta do usuniecia: ");
+          String delName = scanner.next();
+          System.out.print("Podaj nazwisko studenta do usuniecia: ");
+          String delSname = scanner.next();
+          if (s.removeStudent(delName, delSname)) {
+            System.out.println("Usunieto studenta.");
+          } else {
+            System.out.println("Nie znaleziono studenta o podanych danych.");
+          }
+          break;
+
+        case 5:
+          System.out.print("Podaj imie studenta: ");
+          String updName = scanner.next();
+          System.out.print("Podaj nazwisko studenta: ");
+          String updSname = scanner.next();
+          System.out.print("Podaj nowy wiek: ");
+          int newAge = scanner.nextInt();
+          if (s.updateStudentAge(updName, updSname, newAge)) {
+            System.out.println("Zaktualizowano wiek studenta.");
+          } else {
+            System.out.println("Nie znaleziono studenta o podanych danych.");
+          }
+          break;
+
+        default:
+          System.out.println("Nieprawidlowa opcja.");
           break;
       }
-          
-
-
-
-      
-   
-      
-
-      
-      
     } catch (IOException e) {
-
+      System.out.println("Blad obslugi pliku: " + e.getMessage());
     }
   }
 }

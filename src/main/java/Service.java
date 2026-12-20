@@ -5,52 +5,54 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collection;
 
 public class Service {
 
+  private static final String DB_FILE = "db.txt";
+
   public void addStudent(Student student) throws IOException {
-    var f = new FileWriter("db.txt", true);
-    var b = new BufferedWriter(f);
-    b.append(student.ToString());
-    b.newLine();
-    b.close();
+    if (findStudentByAlbumNumber(student.GetAlbumNumber()) != null) {
+      throw new IllegalArgumentException("Student o podanym numerze albumu juz istnieje.");
+    }
+    try (BufferedWriter b = new BufferedWriter(new FileWriter(DB_FILE, true))) {
+      b.append(student.ToString());
+      b.newLine();
+    }
   }
 
-  public Collection<Student> getStudents() throws IOException {
-    var ret = new ArrayList<Student>();
-    File file = new File("db.txt");
+  public ArrayList<Student> getStudents() throws IOException {
+    ArrayList<Student> ret = new ArrayList<>();
+    File file = new File(DB_FILE);
     if (!file.exists()) {
       return ret;
     }
-    var f = new FileReader(file);
-    var reader = new BufferedReader(f);
-    String line;
-    while ((line = reader.readLine()) != null) {
-      if (!line.trim().isEmpty()) {
-        ret.add(Student.Parse(line));
+    try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+      String line;
+      while ((line = reader.readLine()) != null) {
+        if (!line.trim().isEmpty()) {
+          ret.add(Student.Parse(line));
+        }
       }
     }
-    reader.close();
     return ret;
   }
 
-  public Student findStudentByName(String name) throws IOException {
+  public Student findStudentByAlbumNumber(String albumNumber) throws IOException {
     for (Student student : getStudents()) {
-      if (student.GetName().equalsIgnoreCase(name)) {
+      if (student.GetAlbumNumber().equalsIgnoreCase(albumNumber)) {
         return student;
       }
     }
     return null;
   }
 
-  public boolean removeStudent(String name, String sname) throws IOException {
-    var students = getStudents();
-    var remaining = new ArrayList<Student>();
+  public boolean removeStudent(String albumNumber) throws IOException {
+    ArrayList<Student> students = getStudents();
+    ArrayList<Student> remaining = new ArrayList<>();
     boolean removed = false;
 
     for (Student student : students) {
-      if (student.GetName().equalsIgnoreCase(name) && student.GetSname().equalsIgnoreCase(sname)) {
+      if (student.GetAlbumNumber().equalsIgnoreCase(albumNumber)) {
         removed = true;
       } else {
         remaining.add(student);
@@ -63,12 +65,12 @@ public class Service {
     return removed;
   }
 
-  public boolean updateStudentAge(String name, String sname, int newAge) throws IOException {
-    var students = getStudents();
+  public boolean updateStudentAge(String albumNumber, int newAge) throws IOException {
+    ArrayList<Student> students = getStudents();
     boolean updated = false;
 
     for (Student student : students) {
-      if (student.GetName().equalsIgnoreCase(name) && student.GetSname().equalsIgnoreCase(sname)) {
+      if (student.GetAlbumNumber().equalsIgnoreCase(albumNumber)) {
         student.SetAge(newAge);
         updated = true;
       }
@@ -80,13 +82,12 @@ public class Service {
     return updated;
   }
 
-  private void saveAllStudents(Collection<Student> students) throws IOException {
-    var f = new FileWriter("db.txt", false);
-    var b = new BufferedWriter(f);
-    for (Student student : students) {
-      b.write(student.ToString());
-      b.newLine();
+  private void saveAllStudents(ArrayList<Student> students) throws IOException {
+    try (BufferedWriter b = new BufferedWriter(new FileWriter(DB_FILE, false))) {
+      for (Student student : students) {
+        b.write(student.ToString());
+        b.newLine();
+      }
     }
-    b.close();
   }
 }

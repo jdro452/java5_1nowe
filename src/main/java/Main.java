@@ -1,81 +1,103 @@
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 class Main {
   public static void main(String[] args) {
     try (Scanner scanner = new Scanner(System.in)) {
       Service s = new Service();
+      boolean running = true;
 
-      System.out.println("1. dodaj studenta");
-      System.out.println("2. wypisz liste studentow");
-      System.out.println("3. wyszukaj studenta");
-      System.out.println("4. usun studenta");
-      System.out.println("5. zaktualizuj dane studenta");
-      System.out.print("Wybierz opcje: ");
-      int wyb = scanner.nextInt();
+      while (running) {
+        System.out.println("\n--- MENU ---");
+        System.out.println("1. Dodaj studenta");
+        System.out.println("2. Wypisz liste studentow");
+        System.out.println("3. Wyszukaj studenta po numerze albumu");
+        System.out.println("4. Usun studenta po numerze albumu");
+        System.out.println("5. Zaktualizuj wiek studenta");
+        System.out.println("0. Wyjscie");
 
-      switch (wyb) {
-        case 1:
-          System.out.println("Podaj dane nowego studenta:");
-          System.out.print("Imie: ");
-          String imie = scanner.next();
-          System.out.print("Nazwisko: ");
-          String nazwisko = scanner.next();
-          System.out.print("Wiek: ");
-          int wiek = scanner.nextInt();
-          System.out.print("Data urodzenia (np. 2004-05-12): ");
-          String date = scanner.next();
-          s.addStudent(new Student(imie, nazwisko, wiek, date));
-          System.out.println("Dodano studenta.");
-          break;
+        System.out.print("Wybierz opcje: ");
+        int wyb = Integer.parseInt(scanner.nextLine().trim());
 
-        case 2:
-          var students = s.getStudents();
-          for (Student current : students) {
-            System.out.println(current.ToString());
-          }
-          break;
+        switch (wyb) {
+          case 1:
+            System.out.println("Podaj dane nowego studenta:");
+            System.out.print("Numer albumu: ");
+            String albumNumber = scanner.nextLine().trim();
+            System.out.print("Imie: ");
+            String imie = scanner.nextLine().trim();
+            System.out.print("Nazwisko: ");
+            String nazwisko = scanner.nextLine().trim();
+            System.out.print("Wiek: ");
+            int wiek = Integer.parseInt(scanner.nextLine().trim());
+            System.out.print("Data urodzenia (YYYY-MM-DD): ");
+            String date = scanner.nextLine().trim();
+            try {
+              s.addStudent(new Student(albumNumber, imie, nazwisko, wiek, date));
+              System.out.println("Dodano studenta.");
+            } catch (IllegalArgumentException e) {
+              System.out.println("Blad: " + e.getMessage());
+            }
+            break;
 
-        case 3:
-          System.out.print("Podaj imie studenta: ");
-          String query = scanner.next();
-          Student found = s.findStudentByName(query);
-          if (found != null) {
-            System.out.println("Znaleziono: " + found.ToString());
-          } else {
-            System.out.println("Nie znaleziono.");
-          }
-          break;
+          case 2:
+            ArrayList<Student> students = s.getStudents();
+            if (students.isEmpty()) {
+              System.out.println("Baza danych jest pusta.");
+            } else {
+              for (Student current : students) {
+                System.out.println(current.ToString());
+              }
+            }
+            break;
 
-        case 4:
-          System.out.print("Podaj imie studenta do usuniecia: ");
-          String delName = scanner.next();
-          System.out.print("Podaj nazwisko studenta do usuniecia: ");
-          String delSname = scanner.next();
-          if (s.removeStudent(delName, delSname)) {
-            System.out.println("Usunieto studenta.");
-          } else {
-            System.out.println("Nie znaleziono studenta o podanych danych.");
-          }
-          break;
+          case 3:
+            System.out.print("Podaj numer albumu studenta: ");
+            String queryAlbum = scanner.nextLine().trim();
+            Student found = s.findStudentByAlbumNumber(queryAlbum);
+            if (found != null) {
+              System.out.println("Znaleziono: " + found.ToString());
+            } else {
+              System.out.println("Nie znaleziono studenta o podanym numerze albumu.");
+            }
+            break;
 
-        case 5:
-          System.out.print("Podaj imie studenta: ");
-          String updName = scanner.next();
-          System.out.print("Podaj nazwisko studenta: ");
-          String updSname = scanner.next();
-          System.out.print("Podaj nowy wiek: ");
-          int newAge = scanner.nextInt();
-          if (s.updateStudentAge(updName, updSname, newAge)) {
-            System.out.println("Zaktualizowano wiek studenta.");
-          } else {
-            System.out.println("Nie znaleziono studenta o podanych danych.");
-          }
-          break;
+          case 4:
+            System.out.print("Podaj numer albumu studenta do usuniecia: ");
+            String delAlbum = scanner.nextLine().trim();
+            if (s.removeStudent(delAlbum)) {
+              System.out.println("Usunieto studenta.");
+            } else {
+              System.out.println("Nie znaleziono studenta o podanym numerze albumu.");
+            }
+            break;
 
-        default:
-          System.out.println("Nieprawidlowa opcja.");
-          break;
+          case 5:
+            System.out.print("Podaj numer albumu studenta: ");
+            String updAlbum = scanner.nextLine().trim();
+            Student existing = s.findStudentByAlbumNumber(updAlbum);
+            if (existing == null) {
+              System.out.println("Nie znaleziono studenta o podanym numerze albumu.");
+            } else {
+              System.out.println("Aktualne dane: " + existing.ToString());
+              System.out.print("Podaj nowy wiek: ");
+              int newAge = Integer.parseInt(scanner.nextLine().trim());
+              if (s.updateStudentAge(updAlbum, newAge)) {
+                System.out.println("Zaktualizowano wiek studenta.");
+              }
+            }
+            break;
+
+          case 0:
+            running = false;
+            System.out.println("Koniec programu.");
+            break;
+
+          default:
+            System.out.println("Nieprawidlowa opcja.");
+            break;
+        }
       }
     } catch (IOException e) {
       System.out.println("Blad obslugi pliku: " + e.getMessage());

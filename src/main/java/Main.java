@@ -27,8 +27,14 @@ class Main {
             String albumNumber = scanner.nextLine().trim();
             System.out.print("Imie: ");
             String imie = scanner.nextLine().trim();
+            if(imie.isBlank()){
+              throw new IllegalArgumentException(
+                "Imie nie moze byc puste"
+              ); 
+            }
             System.out.print("Nazwisko: ");
             String nazwisko = scanner.nextLine().trim();
+            
             System.out.print("Wiek: ");
             int wiek = Integer.parseInt(scanner.nextLine().trim());
             System.out.print("Data urodzenia (YYYY-MM-DD): ");

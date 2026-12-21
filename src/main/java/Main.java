@@ -1,6 +1,10 @@
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
+
 
 class Main {
   public static void main(String[] args) {
@@ -34,17 +38,33 @@ class Main {
             }
             System.out.print("Nazwisko: ");
             String nazwisko = scanner.nextLine().trim();
-            
+            if(nazwisko.isBlank()){
+              throw new IllegalArgumentException(
+                "Nazwisko nie moze byc puste"
+              );
+            }
             System.out.print("Wiek: ");
             int wiek = Integer.parseInt(scanner.nextLine().trim());
+            if(wiek<16 || wiek>100){
+              throw new IllegalArgumentException(
+                "niepoprawny wiek"
+              );
+            }
             System.out.print("Data urodzenia (YYYY-MM-DD): ");
             String date = scanner.nextLine().trim();
+
+
+
+
             try {
               s.addStudent(new Student(albumNumber, imie, nazwisko, wiek, date));
               System.out.println("Dodano studenta.");
+            //  LocalDate Date = LocalDate.parse("2000-02-29");
             } catch (IllegalArgumentException e) {
               System.out.println("Blad: " + e.getMessage());
+              
             }
+            
             break;
 
           case 2:
